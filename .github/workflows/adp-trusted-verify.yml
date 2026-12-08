@@ -1,0 +1,87 @@
+# POC-07C-4-3B-1 Trusted Verifier measurement workflow. SANDBOX REPOSITORY ONLY. SYNTHETIC DATA ONLY.
+# Review before placing on the sandbox main. Do not copy to the production repository as-is.
+#
+# Design rules (see docs/design.md):
+#   * Trigger: workflow_dispatch only. No pull_request, pull_request_target, workflow_run, push or schedule.
+#   * The workflow, the Verifier and its policy come from the trusted Base commit (github.sha on main).
+#     The Gate checks that provenance from GitHub's Run metadata; checks inside this file are defence in depth only.
+#   * The subject commit (input) is DATA: fetched by full SHA into a bare repository and read with git plumbing.
+#     It is never checked out, imported, installed or executed.
+#   * No secrets are referenced or expanded. Only the default GITHUB_TOKEN exists, with contents: read.
+#   * Actions are pinned to full commit SHAs (resolved from the official repositories on 2026-12-08;
+#     re-verify before placement: tag v7.0.1 -> checkout, tag v7.0.2 -> upload-artifact).
+#   * ${{ }} expressions appear only in `with:` / `env:` values, never inside a `run:` script body.
+name: adp-trusted-verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      subject_sha:
+        description: "Full 40-hex commit SHA of the synthetic subject data (data only, never executed)"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - name: Checkout trusted Base (the workflow commit itself)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: base
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+          submodules: false
+          lfs: false
+
+      - name: Fetch subject data by full SHA (no checkout, no execution)
+        env:
+          SUBJECT_SHA: ${{ inputs.subject_sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$SUBJECT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "subject_sha must be a full lowercase 40-hex SHA" >&2
+            exit 1
+          fi
+          git init --bare --quiet --template= "$RUNNER_TEMP/subject.git"
+          git --git-dir="$RUNNER_TEMP/subject.git" -c core.hooksPath=/dev/null \
+            fetch --quiet --no-tags --depth=1 "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "$SUBJECT_SHA"
+
+      - name: Run the Base-pinned Verifier
+        env:
+          SUBJECT_SHA: ${{ inputs.subject_sha }}
+          ADP_SUBJECT_GIT_DIR: ${{ runner.temp }}/subject.git
+          ADP_OUT_DIR: ${{ runner.temp }}/adp-out
+        run: |
+          set -euo pipefail
+          python3 -I -B "$GITHUB_WORKSPACE/base/adp/verifier/verify_subject.py"
+
+      - name: Upload the Anchor artifact
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: adp-anchor-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/adp-out/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: false
+          include-hidden-files: false
+
+      - name: Log upload outputs (observation only, not trust)
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          echo "artifact-id=${ARTIFACT_ID}"
+          echo "artifact-digest=${ARTIFACT_DIGEST}"
