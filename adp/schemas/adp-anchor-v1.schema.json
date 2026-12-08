@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "adp-anchor/v1 (POC-07C-2). Structure only. A structurally valid anchor does not establish authenticity (C-4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "anchor_type", "run_id", "base_commit_sha", "head_commit_sha", "manifest_sha256", "manifest_bytes", "changed_paths_digest", "verifier_code_commit_sha", "issuer", "issued_at_utc"],
+  "properties": {
+    "schema_version": { "const": "adp-anchor/v1" },
+    "anchor_type": { "enum": ["TRANSPORT", "TRUSTED"] },
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\\Z" },
+    "base_commit_sha": { "$ref": "#/definitions/commit_sha" },
+    "head_commit_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}\\Z" },
+    "manifest_sha256": { "$ref": "#/definitions/sha256" },
+    "manifest_bytes": { "type": "integer", "minimum": 1, "maximum": 1048576 },
+    "changed_paths_digest": { "$ref": "#/definitions/sha256" },
+    "verifier_code_commit_sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}\\Z" },
+    "issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["agent_process", "github_actions", "human_out_of_band"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    },
+    "issued_at_utc": { "$ref": "#/definitions/utc" }
+  },
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}\\Z" },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}\\Z" },
+    "utc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\\Z" }
+  }
+}

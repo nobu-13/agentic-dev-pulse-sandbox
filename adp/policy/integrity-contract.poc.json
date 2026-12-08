@@ -1,0 +1,19 @@
+{
+  "schema_version": "adp-contract/v1",
+  "contract_id": "adp-integrity-contract-poc",
+  "publish_root": "docs/evidence/runs/{run_id}/",
+  "manifest_path": "docs/evidence/runs/{run_id}/MANIFEST.json",
+  "required": [
+    { "path": "docs/evidence/runs/{run_id}/evidence.json", "kind": "evidence", "schema": "adp-evidence/v1" },
+    { "path": "docs/evidence/runs/{run_id}/data.json", "kind": "data", "schema": "adp-update-record/v1" }
+  ],
+  "optional": [
+    { "path_regex": "^docs/evidence/runs/{run_id}/notes-[a-z0-9-]{1,40}\\.md\\Z", "kind": "doc" }
+  ],
+  "evidence_kinds": ["collected_summary", "delivery_report", "smoke"],
+  "allow_incomplete_collection": false,
+  "control_files_enabled": [],
+  "protected_paths": ["docs/contracts/", "scripts/", "tests/", ".github/", ".kiro/"],
+  "max_files": 20,
+  "max_bytes_per_file": 1048576
+}

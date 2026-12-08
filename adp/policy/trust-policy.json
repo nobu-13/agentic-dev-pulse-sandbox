@@ -1,0 +1,27 @@
+{
+  "schema_version": "adp-trust-policy-poc/v1",
+  "note": "POC-07C-4-3B-1 SANDBOX ONLY. Base-fixed trust policy. Values here are read from the trusted Base commit, never from the subject (Head) data and never from workflow inputs. R3: the Gate holds its own TRUST_ROOT constants and only CHECKS this file against them; the limits below may be tightened here but never exceed the Gate caps.",
+  "repository_id": 1488168531,
+  "repository_full_name": "nobu-13/agentic-dev-pulse-sandbox",
+  "trusted_branch": "main",
+  "workflow_path": ".github/workflows/adp-trusted-verify.yml",
+  "workflow_event": "workflow_dispatch",
+  "verifier_path": "adp/verifier/verify_subject.py",
+  "common_path": "adp/common/adp_mini.py",
+  "policy_path": "adp/policy/trust-policy.json",
+  "contract_path": "adp/policy/integrity-contract.poc.json",
+  "schema_paths": {
+    "anchor": "adp/schemas/adp-anchor-v1.schema.json",
+    "evidence": "adp/schemas/adp-evidence-v1.schema.json",
+    "manifest": "adp/schemas/adp-manifest-v1.schema.json"
+  },
+  "anchor_max_age_seconds": 86400,
+  "allowed_run_attempt": 1,
+  "require_synthetic_evidence": true,
+  "artifact_name_template": "adp-anchor-{run_id}-{run_attempt}",
+  "artifact_members": ["anchor.json", "manifest.json", "run-binding.json", "verifier-report.json"],
+  "max_tree_entries": 500,
+  "max_member_bytes": 1048576,
+  "max_archive_bytes": 1048576,
+  "max_subject_object_kib": 65536
+}
