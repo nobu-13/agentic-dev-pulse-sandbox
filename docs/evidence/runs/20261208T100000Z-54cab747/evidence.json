@@ -1,0 +1,21 @@
+{
+  "base_commit_sha": "ad457c89a8fc39c3036ec661490e255adb5c9f4a",
+  "collection": {
+    "failures": [],
+    "status": "complete"
+  },
+  "evidence_class": "SYNTHETIC",
+  "evidence_kind": "collected_summary",
+  "executed_at_utc": "2026-12-08T10:00:00Z",
+  "run_id": "20261208T100000Z-54cab747",
+  "schema_version": "adp-evidence/v1",
+  "sources": [
+    {
+      "content_sha256": "25e17ccc4f30880912d22629d6ed6b49fc7da71cf63e8ad7cf0bbe3b360d9dea",
+      "http_status": 200,
+      "raw_sha256": "8871b59955ae94157593c1c19294ad48445ee1fe8a9135f455e4b367ac264b4a",
+      "retrieved_at": "2026-12-08T09:59:00Z",
+      "source_url": "https://example.invalid/synthetic/a"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "base_commit_sha": "ad457c89a8fc39c3036ec661490e255adb5c9f4a",
+  "contract_sha256": "9e05d60542df50094d4e0fcbb7ca3b04ceed20d920bf4c78a2cc11456a2d7744",
+  "files": [
+    {
+      "bytes": 69,
+      "kind": "data",
+      "path": "docs/evidence/runs/20261208T100000Z-54cab747/data.json",
+      "sha256": "9abd65d612661db7dda1bb039f28e773fc094536d40c0fc4c6309d76e6f0e691"
+    },
+    {
+      "bytes": 676,
+      "kind": "evidence",
+      "path": "docs/evidence/runs/20261208T100000Z-54cab747/evidence.json",
+      "sha256": "bea6a11f682a83702dc6d5e92b93ae697af60c908e2e7ca82888e27c969c3685"
+    }
+  ],
+  "generated_at_utc": "2026-12-08T10:00:30Z",
+  "run_id": "20261208T100000Z-54cab747",
+  "schema_version": "adp-manifest/v1"
+}
